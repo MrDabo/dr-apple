@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Clock, Truck, Store, ArrowRight } from 'lucide-react';
+import { MapPin, Clock, Truck, Store, ArrowRight, Building2 } from 'lucide-react';
 import { HeroSlideshow } from '@/components/HeroSlideshow';
 import { ProductCard } from '@/components/ProductCard';
 import { Reveal } from '@/components/Reveal';
@@ -24,7 +24,6 @@ export function HomePage() {
         )
       ).slice(0, 6);
 
-  // Fallback: if no featured matches, use first 6
   const displayProducts = featured.length > 0 ? featured : products.slice(0, 6);
 
   return (
@@ -104,6 +103,48 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Dr. Apple Homes promo */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="mx-auto max-w-site px-5">
+          <Reveal>
+            <div className="overflow-hidden rounded-3xl bg-[#f5f5f7]">
+              <div className="grid grid-cols-1 md:grid-cols-2">
+                <div className="flex flex-col justify-center p-8 sm:p-12">
+                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-accent-600">
+                    <Building2 size={13} />
+                    New
+                  </span>
+                  <h2 className="mt-4 text-2xl font-semibold tracking-tight text-ink sm:text-4xl">
+                    Dr. Apple Homes.
+                  </h2>
+                  <p className="mt-3 max-w-md text-[15px] leading-relaxed text-ink/65">
+                    Looking for a place to live? Browse self-contained units, flats,
+                    duplexes, penthouses and more — rent and buy, all in one place.
+                  </p>
+                  <div className="mt-6">
+                    <Link
+                      to="/homes"
+                      className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[14px] font-semibold text-white transition-opacity hover:opacity-90"
+                    >
+                      Explore Homes
+                      <ArrowRight size={16} />
+                    </Link>
+                  </div>
+                </div>
+                <Link to="/homes" className="group relative block min-h-[240px] overflow-hidden md:min-h-[320px]">
+                  <img
+                    src="https://images.pexels.com/photos/1396122/pexels-photo-1396122.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+                    alt="Modern home exterior"
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* Info strip */}
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-site px-5">
@@ -135,17 +176,7 @@ export function HomePage() {
   );
 }
 
-function InfoCard({
-  icon,
-  title,
-  text,
-  link,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-  link?: { label: string; href: string };
-}) {
+function InfoCard({ icon, title, text, link }) {
   return (
     <Reveal>
       <div className="flex flex-col items-center rounded-2xl bg-[#f5f5f7] p-6 text-center sm:items-start sm:text-left">

@@ -1,6 +1,5 @@
 import { MapPin, Clock, Phone, MessageCircle } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
-import { WhatsAppGlyph } from '@/components/WhatsAppGlyph';
 import { Reveal } from '@/components/Reveal';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
@@ -85,24 +84,17 @@ export function ContactPage() {
             </div>
           </Reveal>
 
-          {/* Map */}
+          {/* Map — iframe stands alone so pan/zoom works */}
           <Reveal delay={80}>
             <div className="overflow-hidden rounded-2xl bg-[#f5f5f7]">
-              <a
-                href={siteConfig.location.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block"
-                aria-label="Open Google Maps"
-              >
-                <iframe
-                  title="Map of Dr Apple, Rahma Plaza, Farm Center, Kano"
-                  src="https://www.google.com/maps?q=Rahma+Plaza+Farm+Center+Kano&output=embed"
-                  className="h-[360px] w-full border-0 md:h-full md:min-h-[420px]"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </a>
+              <iframe
+                title="Map of Dr Apple, Rahma Plaza, Farm Center, Kano"
+                src="https://www.google.com/maps?q=Rahma+Plaza+Farm+Center+Kano&output=embed"
+                className="h-[360px] w-full border-0 md:h-full md:min-h-[420px]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
             </div>
           </Reveal>
         </div>
@@ -111,17 +103,7 @@ export function ContactPage() {
   );
 }
 
-function Detail({
-  icon,
-  title,
-  lines,
-  link,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  lines: string[];
-  link?: { label: string; href: string };
-}) {
+function Detail({ icon, title, lines, link }) {
   return (
     <div>
       <div className="flex items-center gap-2 text-ink/70">

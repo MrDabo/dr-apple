@@ -16,4 +16,5 @@ export const supabase = createClient(url, anonKey, {
 });
 
 export const STORAGE_BUCKET = 'product-images';
+export const BANNERS_BUCKET = 'banner-images';
 export const HOMES_BUCKET = 'homes-images';

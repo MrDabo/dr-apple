@@ -2,11 +2,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useNoindex } from '@/hooks/useNoindex';
 import { formatNaira } from '@/lib/products';
-import type { ActivityRow, ProfileRow } from '@/types/database';
 
-type ActivityWithUser = ActivityRow & { username?: string };
-
-const ACTION_COLORS: Record<string, string> = {
+const ACTION_COLORS = {
   insert: 'bg-green-50 text-green-600',
   update: 'bg-blue-50 text-blue-600',
   remove: 'bg-red-50 text-red-600',
@@ -16,9 +13,9 @@ const ACTION_COLORS: Record<string, string> = {
 
 export function AdminActivity() {
   useNoindex();
-  const [logs, setLogs] = useState<ActivityWithUser[]>([]);
+  const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(null);
 
   useEffect(() => {
     async function load() {
@@ -34,24 +31,20 @@ export function AdminActivity() {
         return;
       }
 
-      // Fetch usernames for admin_ids
-      const adminIds = [...new Set(data.map((r) => r.admin_id).filter(Boolean))] as string[];
-      let userMap: Record<string, string> = {};
+      const adminIds = [...new Set(data.map((r) => r.admin_id).filter(Boolean))];
+      let userMap = {};
       if (adminIds.length > 0) {
         const { data: profiles } = await supabase
           .from('profiles')
           .select('id, username')
           .in('id', adminIds);
         if (profiles) {
-          userMap = (profiles as ProfileRow[]).reduce(
-            (acc, p) => ({ ...acc, [p.id]: p.username }),
-            {} as Record<string, string>
-          );
+          userMap = profiles.reduce((acc, p) => ({ ...acc, [p.id]: p.username }), {});
         }
       }
 
       setLogs(
-        (data as ActivityRow[]).map((row) => ({
+        data.map((row) => ({
           ...row,
           username: row.admin_id ? userMap[row.admin_id] : undefined,
         }))
@@ -106,12 +99,8 @@ export function AdminActivity() {
 
                 {expanded === log.id && (
                   <div className="grid grid-cols-1 gap-3 px-4 pb-4 sm:grid-cols-2">
-                    {log.old_values && (
-                      <DiffPanel title="Old values" values={log.old_values} />
-                    )}
-                    {log.new_values && (
-                      <DiffPanel title="New values" values={log.new_values} />
-                    )}
+                    {log.old_values && <DiffPanel title="Old values" values={log.old_values} />}
+                    {log.new_values && <DiffPanel title="New values" values={log.new_values} />}
                   </div>
                 )}
               </div>
@@ -123,13 +112,7 @@ export function AdminActivity() {
   );
 }
 
-function DiffPanel({
-  title,
-  values,
-}: {
-  title: string;
-  values: Record<string, unknown>;
-}) {
+function DiffPanel({ title, values }) {
   const entries = Object.entries(values).filter(
     ([key]) => !['id', 'created_at', 'updated_at'].includes(key)
   );
@@ -151,7 +134,7 @@ function DiffPanel({
   );
 }
 
-function formatValue(key: string, value: unknown): string {
+function formatValue(key, value) {
   if (value === null) return '—';
   if (key === 'price' && typeof value === 'number') return formatNaira(value);
   if (key === 'price' && typeof value === 'string') {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
+import { LogoMorph } from '@/components/LogoMorph';
 
 const navLinks = [
   { label: 'Discover', to: '/' },
@@ -31,10 +32,10 @@ export function Header() {
       <div className="mx-auto flex h-12 max-w-site items-center justify-between px-5">
         <Link
           to="/"
-          className="font-logo text-2xl leading-none text-ink transition-opacity hover:opacity-70"
+          className="transition-opacity hover:opacity-70"
           aria-label={`${siteConfig.name} home`}
         >
-          {siteConfig.name}
+          <LogoMorph />
         </Link>
 
         <nav className="hidden items-center gap-1 sm:flex">

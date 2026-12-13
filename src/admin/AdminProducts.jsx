@@ -362,6 +362,8 @@ export function AdminProducts() {
 function ProductForm({ form, setForm, brands, categories, onSave, onClose, saving }) {
   const update = (patch) => setForm((f) => ({ ...f, ...patch }));
 
+  const { notifyError } = useNotify();
+
   const addFiles = (fileList) => {
     const files = Array.from(fileList);
     const room = MAX_IMAGES - (form.existingImages.length + form.newFiles.length);
@@ -382,12 +384,20 @@ function ProductForm({ form, setForm, brands, categories, onSave, onClose, savin
     update({ existingImages: form.existingImages.filter((_, i) => i !== idx) });
   };
 
-  const moveImage = (list, setList, idx, dir) => {
-    const next = [...list];
+  const moveImage = (idx, dir) => {
+    const existing = [...form.existingImages];
+    const newFiles = [...form.newFiles];
+    const flat = [
+      ...existing.map((url) => ({ url, isNew: false })),
+      ...newFiles.map((file) => ({ file, isNew: true })),
+    ];
     const target = idx + dir;
-    if (target < 0 || target >= next.length) return;
-    [next[idx], next[target]] = [next[target], next[idx]];
-    setList(next);
+    if (target < 0 || target >= flat.length) return;
+    [flat[idx], flat[target]] = [flat[target], flat[idx]];
+    update({
+      existingImages: flat.filter((x) => !x.isNew).map((x) => x.url),
+      newFiles: flat.filter((x) => x.isNew).map((x) => x.file),
+    });
   };
 
   const allImages = [
@@ -507,7 +517,7 @@ function ProductForm({ form, setForm, brands, categories, onSave, onClose, savin
                       <div className="absolute inset-x-0 bottom-0 flex justify-center gap-1 bg-gradient-to-t from-black/60 to-transparent p-1 opacity-0 transition-opacity group-hover:opacity-100">
                         <button
                           type="button"
-                          onClick={() => moveImage(form.existingImages, (v) => update({ existingImages: v }), i, -1)}
+                          onClick={() => moveImage(i, -1)}
                           disabled={i === 0}
                           className="rounded-full bg-white/90 p-1 text-ink disabled:opacity-30"
                           aria-label="Move image left"
@@ -531,8 +541,8 @@ function ProductForm({ form, setForm, brands, categories, onSave, onClose, savin
                         </button>
                         <button
                           type="button"
-                          onClick={() => moveImage(form.existingImages, (v) => update({ existingImages: v }), i, 1)}
-                          disabled={i === allImages.length - 1 || i === form.existingImages.length - 1}
+                          onClick={() => moveImage(i, 1)}
+                          disabled={i === allImages.length - 1}
                           className="rounded-full bg-white/90 p-1 text-ink disabled:opacity-30"
                           aria-label="Move image right"
                         >
@@ -553,7 +563,7 @@ function ProductForm({ form, setForm, brands, categories, onSave, onClose, savin
                     multiple
                     onChange={(e) => {
                       const err = addFiles(e.target.files);
-                      if (err) alert(err);
+                      if (err) notifyError('Image not added', err);
                       e.target.value = '';
                     }}
                     className="hidden"

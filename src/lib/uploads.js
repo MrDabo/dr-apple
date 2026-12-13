@@ -3,11 +3,13 @@
  * Handles validation (type + size), Supabase storage upload, and
  * returns public URLs. Files are stored under a folder per upload batch.
  */
-import { supabase, STORAGE_BUCKET, HOMES_BUCKET } from '@/lib/supabase';
+import { supabase, STORAGE_BUCKET, BANNERS_BUCKET, HOMES_BUCKET } from '@/lib/supabase';
 
 export const MAX_IMAGES = 6;
 export const MAX_FILE_MB = 8;
 export const MAX_DESCRIPTION_CHARS = 160;
+export const MAX_BANNERS = 8;
+export const MIN_BANNERS = 4;
 
 export function validateFiles(files, currentCount) {
   const errors = [];
@@ -27,7 +29,7 @@ export function validateFiles(files, currentCount) {
 }
 
 export async function uploadImages(files, bucket, folder) {
-  const bucketId = bucket === 'homes' ? HOMES_BUCKET : STORAGE_BUCKET;
+  const bucketId = bucket === 'homes' ? HOMES_BUCKET : bucket === 'banners' ? BANNERS_BUCKET : STORAGE_BUCKET;
   const urls = [];
   for (const file of files) {
     const ext = file.name.split('.').pop() || 'jpg';

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useNoindex } from '@/hooks/useNoindex';
 import { useNotify } from '@/admin/Notifications';
-import { MAX_IMAGES, MIN_BANNERS, validateFiles, uploadImages } from '@/lib/uploads';
+import { MAX_BANNERS, MIN_BANNERS, validateFiles, uploadImages } from '@/lib/uploads';
 import { X, Upload, ArrowUp, ArrowDown, Trash2, Plus } from 'lucide-react';
 
 export function AdminBanners() {
@@ -173,6 +173,7 @@ export function AdminBanners() {
 }
 
 function BannerForm({ form, setForm, products, onSave, onClose, saving }) {
+  const { notifyError } = useNotify();
   const update = (patch) => setForm((f) => ({ ...f, ...patch }));
 
   const handleFile = (e) => {
@@ -180,16 +181,12 @@ function BannerForm({ form, setForm, products, onSave, onClose, saving }) {
     if (!file) return;
     const errors = validateFiles([file], 0);
     if (errors.length > 0) {
-      notifyErrorLocal(errors[0]);
+      notifyError('Image not added', errors[0]);
       return;
     }
     const reader = new FileReader();
     reader.onload = () => update({ imageFile: file, imagePreview: reader.result });
     reader.readAsDataURL(file);
-  };
-
-  const notifyErrorLocal = (msg) => {
-    window.alert(msg);
   };
 
   return (

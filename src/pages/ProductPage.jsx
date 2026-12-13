@@ -7,10 +7,8 @@ import { useProductBySlug } from '@/hooks/useProductBySlug';
 import { Spinner } from '@/components/Spinner';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
-type Fulfillment = 'pickup' | 'delivery';
-
 export function ProductPage() {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams();
   const { product, loading } = useProductBySlug(id);
 
   usePageMeta(
@@ -18,7 +16,7 @@ export function ProductPage() {
     product ? `${product.name} — ${formatNaira(product.price)}. ${product.shortDescription}` : undefined
   );
 
-  const [fulfillment, setFulfillment] = useState<Fulfillment>('pickup');
+  const [fulfillment, setFulfillment] = useState('pickup');
   const [activeImage, setActiveImage] = useState(0);
 
   if (loading) {
@@ -69,7 +67,7 @@ export function ProductPage() {
             />
           </div>
           {product.images.length > 1 && (
-            <div className="mt-3 flex gap-3">
+            <div className="mt-3 flex flex-wrap gap-3">
               {product.images.map((img, i) => (
                 <button
                   key={i}
@@ -128,7 +126,7 @@ export function ProductPage() {
           <div className="mt-8">
             <p className="mb-2 text-[13px] font-medium text-ink/70">Fulfillment</p>
             <div className="inline-flex rounded-full border border-black/10 p-0.5">
-              {(['pickup', 'delivery'] as Fulfillment[]).map((f) => (
+              {['pickup', 'delivery'].map((f) => (
                 <button
                   key={f}
                   onClick={() => setFulfillment(f)}
@@ -144,7 +142,7 @@ export function ProductPage() {
             </div>
           </div>
 
-          {/* Order button — WhatsApp icon before label */}
+          {/* Order button */}
           <div className="mt-6">
             <a
               href={whatsappUrl}

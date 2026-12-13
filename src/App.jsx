@@ -4,14 +4,19 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { AuthProvider } from '@/admin/AuthContext';
+import { NotificationProvider } from '@/admin/Notifications';
 import { AdminGuard } from '@/admin/AdminGuard';
 import { AdminLogin } from '@/admin/AdminLogin';
 import { AdminProducts } from '@/admin/AdminProducts';
+import { AdminBanners } from '@/admin/AdminBanners';
+import { AdminProperties } from '@/admin/AdminProperties';
 import { AdminAdmins } from '@/admin/AdminAdmins';
 import { AdminActivity } from '@/admin/AdminActivity';
 import { HomePage } from '@/pages/HomePage';
 import { ShopPage } from '@/pages/ShopPage';
 import { ProductPage } from '@/pages/ProductPage';
+import { HomesPage } from '@/pages/HomesPage';
+import { PropertyDetailsPage } from '@/pages/PropertyDetailsPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { ContactPage } from '@/pages/ContactPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -34,40 +39,46 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <LoadingScreen />
-        <ScrollToTop />
-        <Routes>
-          {/* Admin routes — no public header/footer */}
-          <Route path="/admin" element={<AdminLoginRoute />} />
-          <Route element={<AdminGuard />}>
-            <Route path="/admin/products" element={<AdminProducts />} />
-          </Route>
-          <Route element={<AdminGuard ownerOnly />}>
-            <Route path="/admin/admins" element={<AdminAdmins />} />
-            <Route path="/admin/activity" element={<AdminActivity />} />
-          </Route>
+        <NotificationProvider>
+          <LoadingScreen />
+          <ScrollToTop />
+          <Routes>
+            {/* Admin routes — no public header/footer */}
+            <Route path="/admin" element={<AdminLoginRoute />} />
+            <Route element={<AdminGuard />}>
+              <Route path="/admin/products" element={<AdminProducts />} />
+              <Route path="/admin/banners" element={<AdminBanners />} />
+              <Route path="/admin/properties" element={<AdminProperties />} />
+            </Route>
+            <Route element={<AdminGuard ownerOnly />}>
+              <Route path="/admin/admins" element={<AdminAdmins />} />
+              <Route path="/admin/activity" element={<AdminActivity />} />
+            </Route>
 
-          {/* Public routes */}
-          <Route
-            path="/*"
-            element={
-              <>
-                <Header />
-                <main className="min-h-screen">
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/shop" element={<ShopPage />} />
-                    <Route path="/product/:id" element={<ProductPage />} />
-                    <Route path="/about" element={<AboutPage />} />
-                    <Route path="/contact" element={<ContactPage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </main>
-                <Footer />
-              </>
-            }
-          />
-        </Routes>
+            {/* Public routes */}
+            <Route
+              path="/*"
+              element={
+                <>
+                  <Header />
+                  <main className="min-h-screen">
+                    <Routes>
+                      <Route path="/" element={<HomePage />} />
+                      <Route path="/shop" element={<ShopPage />} />
+                      <Route path="/product/:id" element={<ProductPage />} />
+                      <Route path="/homes" element={<HomesPage />} />
+                      <Route path="/homes/:slug" element={<PropertyDetailsPage />} />
+                      <Route path="/about" element={<AboutPage />} />
+                      <Route path="/contact" element={<ContactPage />} />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                  </main>
+                  <Footer />
+                </>
+              }
+            />
+          </Routes>
+        </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>
   );

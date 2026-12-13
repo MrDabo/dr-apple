@@ -1,27 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/admin/AuthContext';
 import { useNoindex } from '@/hooks/useNoindex';
-import { supabase } from '@/lib/supabase';
+import { useNotify } from '@/admin/Notifications';
 import { Plus, Trash2, X } from 'lucide-react';
-import type { ProfileRow } from '@/types/database';
-
-type Admin = ProfileRow;
 
 const EDGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-manage`;
 
 export function AdminAdmins() {
   useNoindex();
   const { user, session } = useAuth();
-  const [admins, setAdmins] = useState<Admin[]>([]);
+  const { notifyError, notifySuccess } = useNotify();
+  const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ username: '', password: '', role: 'admin' });
   const [busy, setBusy] = useState(false);
 
   const loadAdmins = useCallback(async () => {
     setLoading(true);
-    setError(null);
     try {
       const res = await fetch(`${EDGE_URL}?action=list`, {
         headers: { Authorization: `Bearer ${session?.access_token}` },
@@ -31,13 +27,13 @@ export function AdminAdmins() {
         throw new Error(body.error || 'Failed to load admins');
       }
       const data = await res.json();
-      setAdmins(data.admins as Admin[]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load admins');
+      setAdmins(data.admins ?? []);
+    } catch {
+      notifyError('Could not load admins', 'Please try again in a moment.');
     } finally {
       setLoading(false);
     }
-  }, [session]);
+  }, [session, notifyError]);
 
   useEffect(() => {
     loadAdmins();
@@ -45,7 +41,6 @@ export function AdminAdmins() {
 
   const handleCreate = async () => {
     setBusy(true);
-    setError(null);
     try {
       const res = await fetch(`${EDGE_URL}?action=create`, {
         method: 'POST',
@@ -65,21 +60,26 @@ export function AdminAdmins() {
       }
       setShowForm(false);
       setForm({ username: '', password: '', role: 'admin' });
+      notifySuccess('Admin created', `"${form.username}" can now sign in.`);
       await loadAdmins();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create admin');
+      notifyError(
+        'Could not create the admin',
+        err instanceof Error && err.message.includes('already')
+          ? 'That username is already taken. Choose a different one.'
+          : 'Please check the details and try again.'
+      );
     } finally {
       setBusy(false);
     }
   };
 
-  const handleDelete = async (admin: Admin) => {
+  const handleDelete = async (admin) => {
     if (admin.id === user?.id) {
-      setError('Cannot remove yourself');
+      notifyError('Cannot remove yourself', 'Ask another owner to remove your account.');
       return;
     }
-    if (!confirm(`Remove admin "${admin.username}"? This cannot be undone.`)) return;
-    setError(null);
+    if (!window.confirm(`Remove admin "${admin.username}"? This cannot be undone.`)) return;
     try {
       const res = await fetch(`${EDGE_URL}?action=delete&id=${admin.id}`, {
         method: 'DELETE',
@@ -89,9 +89,10 @@ export function AdminAdmins() {
         const body = await res.json();
         throw new Error(body.error || 'Failed to remove admin');
       }
+      notifySuccess('Admin removed', `"${admin.username}" no longer has access.`);
       await loadAdmins();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to remove admin');
+    } catch {
+      notifyError('Could not remove the admin', 'Please try again in a moment.');
     }
   };
 
@@ -106,13 +107,6 @@ export function AdminAdmins() {
           <Plus size={16} /> Add admin
         </button>
       </div>
-
-      {error && (
-        <div className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-[13px] text-red-600">
-          {error}
-          <button onClick={() => setError(null)} className="ml-2 font-semibold">Dismiss</button>
-        </div>
-      )}
 
       <div className="mt-5 overflow-hidden rounded-2xl bg-white shadow-sm">
         {loading ? (
