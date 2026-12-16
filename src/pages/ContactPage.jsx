@@ -29,18 +29,18 @@ export function ContactPage() {
               <Detail
                 icon={<MapPin size={20} />}
                 title="Address"
-                lines={[siteConfig.location.label]}
+                line={siteConfig.location.label}
                 link={{ label: 'Open in Google Maps', href: siteConfig.location.mapUrl }}
               />
               <Detail
                 icon={<Clock size={20} />}
                 title="Hours"
-                lines={[siteConfig.hours]}
+                line={[siteConfig.hours]}
               />
               <Detail
                 icon={<Phone size={20} />}
                 title="Phone / WhatsApp"
-                lines={[siteConfig.phone]}
+                line={siteConfig.phone}
                 link={{ label: `Call ${siteConfig.phone}`, href: `tel:${siteConfig.phone.replace(/\s/g, '')}` }}
               />
 
@@ -90,8 +90,7 @@ export function ContactPage() {
               <iframe
                 title="Map of Dr Apple, Rahma Plaza, Farm Center, Kano"
                 src="https://www.google.com/maps?q=Rahma+Plaza+Farm+Center+Kano&output=embed"
-                className="h-[360px] w-full border-0 md:h-full md:min-h-[420px]"
-                loading="lazy"
+                className="h-90 w-full border-0 md:h-full md:min-h-105"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
               />
@@ -103,7 +102,7 @@ export function ContactPage() {
   );
 }
 
-function Detail({ icon, title, lines, link }) {
+function Detail({ icon, title, line, link }) {
   return (
     <div>
       <div className="flex items-center gap-2 text-ink/70">
@@ -112,23 +111,21 @@ function Detail({ icon, title, lines, link }) {
           {title}
         </h2>
       </div>
-      <div className="mt-2">
-        {lines.map((l, i) => (
-          <p key={i} className="text-[15px] text-ink/85">
-            {l}
-          </p>
-        ))}
-        {link && (
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-block text-[14px] text-accent hover:underline"
-          >
-            {link.label} →
-          </a>
-        )}
-      </div>
+
+
+      <p className=" mt-2 text-[15px] text-ink/85">
+        {line}
+      </p>
+
+      {link && <a
+        href={link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-1 inline-block text-[14px] text-accent hover:underline"
+      >
+        {link.label} →
+      </a>}
+
     </div>
   );
 }
