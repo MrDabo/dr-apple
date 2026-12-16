@@ -1,6 +1,71 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-ink: #1d1d1f;
+
+  --color-accent: #0071e3;
+  --color-accent-50: #eef6ff;
+  --color-accent-100: #d9ebff;
+  --color-accent-200: #bcdcff;
+  --color-accent-300: #8ec5ff;
+  --color-accent-400: #59a6ff;
+  --color-accent-500: #0071e3;
+  --color-accent-600: #0058b0;
+  --color-accent-700: #004283;
+
+  /* Fonts */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --font-logo: "Kaushan Script", cursive;
+
+  /* Max Width */
+  --container-site: 1080px;
+
+  /* Animations */
+  --animate-spin360: spin360 0.8s linear infinite;
+  --animate-fadeOut: fadeOut 0.5s ease forwards;
+  --animate-fadeUp: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  --animate-fadeIn: fadeIn 0.7s ease forwards;
+
+  /* Keyframes */
+  @keyframes spin360 {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes fadeOut {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
 
 :root {
   color-scheme: light;
