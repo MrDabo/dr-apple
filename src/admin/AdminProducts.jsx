@@ -26,7 +26,7 @@ const EMPTY_FORM = {
   price: '',
   condition: 'New',
   short_description: '',
-  specs: '[]',
+  specs: [],
   existingImages: [],
   newFiles: [],
 };
@@ -96,7 +96,7 @@ export function AdminProducts() {
       price: String(row.price),
       condition: row.condition,
       short_description: row.short_description ?? '',
-      specs: JSON.stringify(row.specs ?? [], null, 2),
+      specs: Array.isArray(row.specs) ? row.specs.map((s) => ({ label: s.label ?? '', value: s.value ?? '' })) : [],
       existingImages: row.images ?? [],
       newFiles: [],
     });
@@ -119,13 +119,9 @@ export function AdminProducts() {
         throw new Error(`The short description must be ${MAX_DESCRIPTION_CHARS} characters or fewer.`);
       }
 
-      let specs;
-      try {
-        specs = JSON.parse(editing.specs);
-      } catch {
-        throw new Error('Specs must be valid JSON, e.g. [{"label":"Display","value":"6.3 inch"}]');
-      }
-      if (!Array.isArray(specs)) throw new Error('Specs must be a JSON array.');
+      const specs = (editing.specs ?? [])
+        .filter((s) => s.label.trim() && s.value.trim())
+        .map((s) => ({ label: s.label.trim(), value: s.value.trim() }));
 
       // Enforce brand/category existence (create them on the fly if new)
       const brandName = editing.brand.trim();
@@ -492,14 +488,8 @@ function ProductForm({ form, setForm, brands, categories, onSave, onClose, savin
             </span>
           </Field>
 
-          <Field label="Specs (JSON array)">
-            <textarea
-              value={form.specs}
-              onChange={(e) => update({ specs: e.target.value })}
-              rows={3}
-              className="form-input resize-none font-mono text-[12px]"
-              placeholder='[{"label":"Display","value":"6.3 inch OLED"}]'
-            />
+          <Field label="Specs">
+            <SpecsEditor specs={form.specs} onChange={(specs) => update({ specs })} />
           </Field>
 
           <Field label={`Images (${allImages.length}/${MAX_IMAGES})`} tip="The first image is the main photo shown in the shop. Use the arrows to reorder. You can upload up to 6 images, each up to 8MB.">
@@ -590,6 +580,61 @@ function ProductForm({ form, setForm, brands, categories, onSave, onClose, savin
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function SpecsEditor({ specs, onChange }) {
+  const updateRow = (idx, patch) => {
+    onChange(specs.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
+  };
+
+  const removeRow = (idx) => {
+    onChange(specs.filter((_, i) => i !== idx));
+  };
+
+  const addRow = () => {
+    onChange([...specs, { label: '', value: '' }]);
+  };
+
+  return (
+    <div className="space-y-2">
+      {specs.map((spec, idx) => (
+        <div key={idx} className="flex items-center gap-2">
+          <input
+            type="text"
+            value={spec.label}
+            onChange={(e) => updateRow(idx, { label: e.target.value })}
+            placeholder="Name, e.g. Display"
+            className="form-input flex-1"
+            aria-label={`Spec ${idx + 1} name`}
+          />
+          <input
+            type="text"
+            value={spec.value}
+            onChange={(e) => updateRow(idx, { value: e.target.value })}
+            placeholder="Value, e.g. 6.3 inch OLED"
+            className="form-input flex-1"
+            aria-label={`Spec ${idx + 1} value`}
+          />
+          <button
+            type="button"
+            onClick={() => removeRow(idx)}
+            className="shrink-0 rounded-lg p-2 text-ink/50 transition-colors hover:bg-red-50 hover:text-red-600"
+            aria-label={`Remove spec ${idx + 1}`}
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={addRow}
+        className="flex items-center gap-1.5 rounded-full border border-ink/15 px-4 py-1.5 text-[12px] font-semibold text-ink/70 transition-colors hover:bg-ink hover:text-white"
+      >
+        <Plus size={13} />
+        Add spec
+      </button>
     </div>
   );
 }
