@@ -584,7 +584,23 @@ function ProductForm({ form, setForm, brands, categories, onSave, onClose, savin
   );
 }
 
-function SpecsEditor({ specs, onChange }) {
+function safeParseSpecs(text) {
+  try {
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((s) => ({ label: s?.label ?? '', value: s?.value ?? '' }));
+  } catch {
+    return [];
+  }
+}
+
+function SpecsEditor({ specs: rawSpecs, onChange }) {
+  const specs = Array.isArray(rawSpecs)
+    ? rawSpecs
+    : typeof rawSpecs === 'string' && rawSpecs.trim()
+      ? safeParseSpecs(rawSpecs)
+      : [];
+
   const updateRow = (idx, patch) => {
     onChange(specs.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
   };
