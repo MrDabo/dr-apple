@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { Reveal } from '@/components/Reveal';
-import { categories as fallbackCategories } from '@/data/categories';
+import { brands as staticBrands, categories as fallbackCategories } from '@/data/categories';
 import { useProducts } from '@/hooks/useProducts';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -15,41 +15,31 @@ export function ShopPage() {
   );
 
   const { products, loading } = useProducts();
-  const { brands, categories } = useTaxonomy();
+  const { categories } = useTaxonomy();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
 
   const categoryParam = params.get('category') ?? 'all';
-  const brandParam = params.get('brand') ?? 'all';
 
   const categoryList = categories.length > 0 ? categories : fallbackCategories.map((c) => ({ id: c.id, label: c.label }));
   const activeCategory = categoryList.some((c) => c.id === categoryParam) ? categoryParam : 'all';
-  const activeBrand = brandParam === 'all' || brands.includes(brandParam) ? brandParam : 'all';
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
       const catOk = activeCategory === 'all' || p.category === activeCategory;
-      const brandOk = activeBrand === 'all' || p.brand === activeBrand;
       const q = query.trim().toLowerCase();
       const searchOk =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q);
-      return catOk && brandOk && searchOk;
+      return catOk && searchOk;
     });
-  }, [products, activeCategory, activeBrand, query]);
+  }, [products, activeCategory, query]);
 
   const setCategory = (id) => {
     const next = new URLSearchParams(params);
     if (id === 'all') next.delete('category');
     else next.set('category', id);
-    setParams(next, { replace: true });
-  };
-
-  const setBrand = (name) => {
-    const next = new URLSearchParams(params);
-    if (name === 'all') next.delete('brand');
-    else next.set('brand', name);
     setParams(next, { replace: true });
   };
 
@@ -108,17 +98,11 @@ export function ShopPage() {
       </div>
 
       <div className="mx-auto max-w-site px-5 py-10">
-        {/* Brand filter — clickable, selected brand is darker */}
-        <div className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-2 text-[12px]">
-          <span className="mr-1 font-medium text-ink/70">Brands:</span>
-          <BrandChip label="All" active={activeBrand === 'all'} onClick={() => setBrand('all')} />
-          {brands.map((b) => (
-            <BrandChip
-              key={b}
-              label={b}
-              active={activeBrand === b}
-              onClick={() => setBrand(b)}
-            />
+        {/* Brand list (static) */}
+        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-ink/50">
+          <span className="font-medium text-ink/70">Brands:</span>
+          {staticBrands.map((b) => (
+            <span key={b.id}>{b.label}</span>
           ))}
         </div>
 
@@ -135,7 +119,6 @@ export function ShopPage() {
               onClick={() => {
                 setQuery('');
                 setCategory('all');
-                setBrand('all');
               }}
               className="mt-4 text-[13px] text-accent hover:underline"
             >
@@ -164,21 +147,6 @@ function TabChip({ label, active, onClick }) {
         active
           ? 'bg-ink text-white'
           : 'bg-[#f5f5f7] text-ink/70 hover:bg-black/10'
-      }`}
-    >
-      {label}
-    </button>
-  );
-}
-
-function BrandChip({ label, active, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`whitespace-nowrap rounded-full px-3 py-1 text-[12px] transition-colors ${
-        active
-          ? 'bg-ink font-semibold text-white'
-          : 'text-ink/50 hover:bg-black/5 hover:text-ink'
       }`}
     >
       {label}
